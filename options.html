@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>自定义代理设置 · Myproxy</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="options.css">
+  <script src="options.bundle.js" defer></script>
+</head>
+<body class="settings-page">
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </svg>
+  <main class="settings-shell">
+    <header class="settings-header"><img src="icons/icon48.png" alt="" width="40" height="40"><div><span class="settings-brand">Myproxy</span><h1>自定义代理设置</h1></div><span class="version">v1.2.0</span></header>
+    <p class="settings-intro">可在服务器地址栏直接粘贴代理链接，或粘贴主机和端口，如 <code>127.0.0.1:7890</code>。</p>
+    <form id="settings-form" novalidate>
+      <fieldset id="custom-settings" class="custom-settings" disabled>
+        <legend class="sr-only">自定义代理设置</legend>
+        <label class="field-label" for="scheme">代理协议</label>
+        <div class="protocol-grid" id="protocol-options" role="group" aria-label="代理协议">
+          <button type="button" data-scheme="http" aria-pressed="true">HTTP</button>
+          <button type="button" data-scheme="https" aria-pressed="false">HTTPS</button>
+          <button type="button" data-scheme="socks4" aria-pressed="false">SOCKS4</button>
+          <button type="button" data-scheme="socks5" aria-pressed="false">SOCKS5</button>
+        </div>
+        <input type="hidden" id="scheme" value="http">
+        <div class="server-grid">
+          <div><label class="field-label" for="host">服务器地址</label><input id="host" type="text" placeholder="127.0.0.1 或 proxy.example.com" autocomplete="off" spellcheck="false" maxlength="253" required></div>
+          <div><label class="field-label" for="port">端口</label><input id="port" type="text" inputmode="numeric" placeholder="7890" autocomplete="off" maxlength="5" required></div>
+        </div>
+        <p class="protocol-hint" id="protocol-hint">HTTP 代理也可用于访问 HTTPS 网站。</p>
+        <details id="advanced-settings">
+          <summary>高级设置<svg><use href="#i-chevron"/></svg></summary>
+          <div class="advanced-content">
+            <label class="field-label" for="bypass">直连例外<span>每行一条，也可用逗号分隔</span></label>
+            <textarea id="bypass" rows="3" spellcheck="false" placeholder="localhost&#10;127.0.0.1&#10;*.example.com"></textarea>
+            <p class="field-help">支持域名、通配符和 IP 网段；留空则只保留浏览器内置的回环地址例外。</p>
+            <label class="field-label" for="proxy-url">从代理链接填入</label>
+            <div class="import-row"><input id="proxy-url" type="text" placeholder="socks5://127.0.0.1:1080" autocomplete="off" spellcheck="false"><button type="button" id="import-url">填入</button></div>
+          </div>
+        </details>
+      </fieldset>
+
+
+      <p id="feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+      <button id="retry-settings" class="retry-state" type="button" hidden>重新读取</button>
+      <div class="settings-actions">
+        <button id="save-button" class="save-only" type="submit" disabled>仅保存</button>
+        <button id="save-and-apply" class="apply-button" type="submit" disabled><svg aria-hidden="true"><use href="#i-check"/></svg>保存并启用</button>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

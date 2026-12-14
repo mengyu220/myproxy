@@ -1,0 +1,18 @@
+body.settings-page { width: auto; min-width: 320px; max-height: none; min-height: 100vh; padding: 48px 20px; }
+.settings-shell { width: 100%; max-width: 560px; margin: 0 auto; padding: 30px 32px; background: white; border: 1px solid #e0e9e3; border-radius: 18px; box-shadow: 0 12px 40px #233b3708; }
+.settings-header { display: flex; align-items: center; gap: 12px; }
+.settings-brand { color: #799187; font-size: 11px; letter-spacing: 1px; }
+.settings-header h1 { font-size: 21px; margin-top: 3px; letter-spacing: .5px; }
+.settings-intro { color: #82918b; line-height: 1.8; font-size: 12px; margin: 20px 0 8px; }
+.settings-page .custom-settings { padding-top: 18px; }
+.settings-page .field-label { font-size: 12px; }
+.settings-page .protocol-grid button { font-size: 12px; padding: 9px 2px; }
+.settings-page input[type="text"], .settings-page textarea { font-size: 13px; padding: 10px 12px; }
+.settings-page .server-grid { grid-template-columns: minmax(0, 1fr) 94px; }
+.settings-page summary { font-size: 12px; padding: 14px 0 4px; }
+.settings-page .protocol-hint, .settings-page .field-help { font-size: 11px; }
+.settings-actions { display: grid; grid-template-columns: 1fr 1.5fr; gap: 10px; margin-top: 24px; }
+.settings-actions .apply-button { margin: 0; }
+.save-only { color: #326354; background: white; border: 1px solid #b9ccc1; border-radius: 9px; }
+.save-only:hover { background: #f1f6f3; }
+@media (max-width: 480px) { body.settings-page { padding: 20px 12px; } .settings-shell { padding: 22px 18px; } }

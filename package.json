@@ -1,0 +1,13 @@
+{
+  "name": "myproxy",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "npm run build && node --test tests/*.test.js",
+    "build": "node scripts/build-worker.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
