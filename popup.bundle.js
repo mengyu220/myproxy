@@ -174,7 +174,7 @@
       lastProxyError: null,
       ...settings.mode === "custom" ? { customSettings: settings } : {}
     });
-    void updateBadge();
+    await updateBadge();
   }
   function applySavedMode(mode) {
     return runExclusive(async () => {
@@ -183,6 +183,17 @@
       await applyProxy(settings);
       return getState();
     });
+  }
+  async function reloadActiveTab() {
+    if (!globalThis.chrome?.tabs?.query || !globalThis.chrome?.tabs?.reload) return;
+    try {
+      let [tab] = await callApi(chrome.tabs, "query", [{ active: true, currentWindow: true }], "查询当前标签页", 1e3) ?? [];
+      if (!tab) [tab] = await callApi(chrome.tabs, "query", [{ active: true, lastFocusedWindow: true }], "查询当前标签页", 1e3) ?? [];
+      if (typeof tab?.id !== "number" || tab.id < 0 || tab.url?.startsWith("chrome-extension://")) return;
+      await callApi(chrome.tabs, "reload", [tab.id], "刷新当前页面", 1e3);
+    } catch (error) {
+      console.warn("无法刷新当前页面", error.message);
+    }
   }
 
   // popup.js
@@ -250,6 +261,8 @@
       const state = await applySavedMode(mode);
       custom = state.customSettings;
       renderCurrent(state);
+      await reloadActiveTab();
+      window.close();
     } catch (error) {
       renderSelection();
       feedback(error.message, "error");

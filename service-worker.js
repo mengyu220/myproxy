@@ -174,7 +174,7 @@
       lastProxyError: null,
       ...settings.mode === "custom" ? { customSettings: settings } : {}
     });
-    void updateBadge();
+    await updateBadge();
   }
   function applySettings(input) {
     const settings = normalizeSettings(input);

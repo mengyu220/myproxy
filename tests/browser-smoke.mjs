@@ -98,20 +98,27 @@ try {
   context = await chromium.launchPersistentContext(join(temporary, "profile"), launchOptions);
   const worker = context.serviceWorkers()[0] || await context.waitForEvent("serviceworker");
   const id = new URL(worker.url()).host;
-  const popup = await context.newPage();
   const errors = [];
-  popup.on("pageerror", error => errors.push(error.message));
-  await popup.setViewportSize({ width: 408, height: 600 });
-  await popup.goto(`chrome-extension://${id}/popup.html`);
-  await popup.waitForFunction(() => !document.getElementById("mode-options").disabled).catch(async error => {
-    console.error("Popup failure:", await popup.locator("body").innerText(), errors);
-    throw error;
-  });
+  async function openPopup() {
+    const page = await context.newPage();
+    page.on("pageerror", error => errors.push(error.message));
+    await page.setViewportSize({ width: 408, height: 600 });
+    await page.goto(`chrome-extension://${id}/popup.html`);
+    await page.waitForFunction(() => !document.getElementById("mode-options").disabled).catch(async error => {
+      console.error("Popup failure:", await page.locator("body").innerText(), errors);
+      throw error;
+    });
+    return page;
+  }
+  let popup = await openPopup();
   assert.equal(await worker.evaluate(async () => (await chrome.proxy.settings.get({})).levelOfControl), "controllable_by_this_extension");
   console.log("PASS: initial installation leaves browser proxy unchanged");
 
   async function applyMode(mode) {
+    const closed = popup.waitForEvent("close");
     await popup.locator(`input[name="mode"][value="${mode}"]`).click({ force: true });
+    await closed;
+    popup = await openPopup();
     await popup.waitForFunction(expected => !document.getElementById("mode-options").disabled &&
       document.getElementById("current-mode").textContent === expected,
       ({ direct: "直接连接", system: "系统代理", custom: "HTTP 代理" })[mode]);
@@ -178,7 +185,10 @@ try {
     await settings.waitForFunction(() => document.getElementById("feedback").dataset.tone === "success");
     assert.deepEqual(await worker.evaluate(async () => (await chrome.proxy.settings.get({})).value), beforeSave);
     await popup.waitForFunction(() => !document.getElementById("mode-options").disabled);
+    const closed = popup.waitForEvent("close");
     await popup.locator('input[value="custom"]').click({ force: true });
+    await closed;
+    popup = await openPopup();
     await popup.waitForFunction(() => !document.getElementById("mode-options").disabled && document.getElementById("current-mode").textContent.endsWith("代理"));
     const config = await worker.evaluate(async () => (await chrome.proxy.settings.get({})).value);
     const server = config.rules.singleProxy ?? config.rules.proxyForHttp;
@@ -207,8 +217,10 @@ try {
   assert.equal(await settings.locator("#scheme").inputValue(), "socks5");
   // Unsaved edits must not be used when switching modes.
   await applyMode("direct");
+  const customClosed = popup.waitForEvent("close");
   await popup.locator('input[value="custom"]').click({ force: true });
-  await popup.waitForFunction(() => !document.getElementById("mode-options").disabled);
+  await customClosed;
+  popup = await openPopup();
   assert.equal(await worker.evaluate(async () => (await chrome.proxy.settings.get({})).value.rules.singleProxy.port), ports.socks5);
   console.log("PASS: URL import and editor draft persist; mode switching uses only saved custom settings");
   const artifacts = resolve(root, "..", "artifacts");

@@ -1,5 +1,5 @@
 import { DEFAULT_SETTINGS, buildProxyConfig, configsMatch, describeConfig, formatEndpoint } from "./core.js";
-import { getState, applySavedMode, callApi } from "./proxy-service.js";
+import { getState, applySavedMode, reloadActiveTab, callApi } from "./proxy-service.js";
 
 const $ = id => document.getElementById(id);
 let current = null;
@@ -69,6 +69,8 @@ async function applyMode(mode) {
     const state = await applySavedMode(mode);
     custom = state.customSettings;
     renderCurrent(state);
+    await reloadActiveTab();
+    window.close();
   } catch (error) {
     renderSelection();
     feedback(error.message, "error");

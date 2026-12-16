@@ -194,7 +194,7 @@
       lastProxyError: null,
       ...settings.mode === "custom" ? { customSettings: settings } : {}
     });
-    void updateBadge();
+    await updateBadge();
   }
 
   // options.js

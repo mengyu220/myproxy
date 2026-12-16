@@ -21,9 +21,13 @@ try {
   });
   const worker = context.serviceWorkers()[0] || await context.waitForEvent("serviceworker");
   const id = new URL(worker.url()).host;
-  const popup = await context.newPage();
-  await popup.goto(`chrome-extension://${id}/popup.html`);
-  await popup.waitForFunction(() => document.documentElement.dataset.state === "ready", {}, { timeout: 3000 });
+  async function openPopup() {
+    const page = await context.newPage();
+    await page.goto(`chrome-extension://${id}/popup.html`);
+    await page.waitForFunction(() => document.documentElement.dataset.state === "ready", {}, { timeout: 3000 });
+    return page;
+  }
+  let popup = await openPopup();
   const messageResult = await popup.evaluate(() => Promise.race([
     new Promise(resolve => chrome.runtime.sendMessage({ type: "getState" }, () => {
       void chrome.runtime.lastError;
@@ -34,12 +38,14 @@ try {
   assert.equal(messageResult, "no reply");
   console.log("PASS: proxy state loads even when the worker never replies");
   for (const mode of ["direct", "system", "custom"]) {
+    const closed = popup.waitForEvent("close", { timeout: 3000 });
     await popup.locator(`input[value="${mode}"]`).click({ force: true });
-    await popup.waitForFunction(() => !document.getElementById("mode-options").disabled, {}, { timeout: 3000 });
+    await closed;
+    popup = await openPopup();
     const active = await popup.evaluate(() => chrome.proxy.settings.get({}));
     assert.equal(active.value.mode, mode === "custom" ? "fixed_servers" : mode);
   }
-  console.log("PASS: direct, system and custom apply without background responses");
+  console.log("PASS: direct, system and custom apply and auto-close without background responses");
 
   await context.addInitScript(() => {
     if (location.protocol !== "chrome-extension:" || sessionStorage.getItem("proxy-hang-tested")) return;

@@ -97,7 +97,7 @@ async function applyProxy(settings) {
     draft: settings, applied: settings, lastProxyError: null,
     ...(settings.mode === "custom" ? { customSettings: settings } : {})
   });
-  void updateBadge();
+  await updateBadge();
 }
 
 export function applySettings(input) {
@@ -115,6 +115,16 @@ export function applySavedMode(mode) {
     await applyProxy(settings);
     return getState();
   });
+}
+
+export async function reloadActiveTab() {
+  if (!globalThis.chrome?.tabs?.query || !globalThis.chrome?.tabs?.reload) return;
+  try {
+    let [tab] = await callApi(chrome.tabs, "query", [{ active: true, currentWindow: true }], "查询当前标签页", 1000) ?? [];
+    if (!tab) [tab] = await callApi(chrome.tabs, "query", [{ active: true, lastFocusedWindow: true }], "查询当前标签页", 1000) ?? [];
+    if (typeof tab?.id !== "number" || tab.id < 0 || tab.url?.startsWith("chrome-extension://")) return;
+    await callApi(chrome.tabs, "reload", [tab.id], "刷新当前页面", 1000);
+  } catch (error) { console.warn("无法刷新当前页面", error.message); }
 }
 
 export function restoreSavedProxy() {
